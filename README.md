@@ -1,8 +1,5 @@
 # XSanity Telemetry — Arduino
 
-Full protocol reference: [English](../../Docs/Telemetry.en.md) ·
-[Português](../../Docs/Telemetry.pt.md) · [Español](../../Docs/Telemetry.md)
-
 ## Pick your sketch
 
 | Folder | Board | How data arrives |
