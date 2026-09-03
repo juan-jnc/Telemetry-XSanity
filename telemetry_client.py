@@ -15,6 +15,7 @@ FRAME_MOTION = 5
 FRAME_BPM_CHANGE = 6
 FRAME_MODS = 7
 FRAME_SONG_SELECTED = 8
+FRAME_SCREEN = 9
 
 TICK_SIZE = 20
 EVENT_HEADER_SIZE = 6
@@ -142,6 +143,12 @@ def decode_bpm_change(seq, payload):
         seq, bpm / 100.0, beat / 1000.0, music_ms / 1000.0)
 
 
+def decode_screen(seq, payload):
+    state = payload[0]
+    name, _ = read_string(payload, 1)
+    return "SCRN  seq=%-3d state=%-10s %s" % (seq, state_name(state), name)
+
+
 def decode_mods(seq, payload):
     player = payload[0]
     length = struct.unpack_from("<H", payload, 1)[0]
@@ -164,6 +171,8 @@ def decode_event(seq, ftype, payload):
         return decode_bpm_change(seq, payload)
     if ftype == FRAME_MODS:
         return decode_mods(seq, payload)
+    if ftype == FRAME_SCREEN:
+        return decode_screen(seq, payload)
     return "EVENT seq=%d type=%d len=%d" % (seq, ftype, len(payload))
 
 

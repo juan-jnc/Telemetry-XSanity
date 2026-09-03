@@ -60,6 +60,18 @@ void xsOnMods()
   lastFrameMs = millis();
 }
 
+void xsOnScreen()
+{
+  lastFrameMs = millis();
+  if (xsTotal < 6 + 2 + 1) return;
+
+  curState = xsBuf[6];
+  if (curState != XS_STATE_GAMEPLAY) {
+    setLights(0);
+    lastBeat = 0x7FFFFFFF;
+  }
+}
+
 void xsOnSongStart()
 {
   lastFrameMs = millis();

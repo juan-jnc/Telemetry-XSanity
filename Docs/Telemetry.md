@@ -45,6 +45,7 @@ Dos clases, distinguidas por el campo `type`:
   - `MODS` (7): la cadena de mods activa, al cambiar (se revisa a 4 Hz)
   - `SONG_SELECTED` (8): la cancion resaltada en ScreenSelectMusic, al moverse la rueda
     o al cambiar de dificultad
+  - `SCREEN` (9): el nombre de la pantalla activa, cada vez que cambia
 
 **`TICK` es la única trama sin campo `length`.** Todas las demás llevan la cabecera de
 6 bytes con `length`, así que un cliente viejo salta cualquier tipo que no conozca
@@ -86,6 +87,8 @@ Payload de `SONG_START`: `bpm_x100` u16, `length_ms` u32, `meter` u8,
 
 Payload de `SONG_SELECTED`: idéntico al de `SONG_START`.
 
+Payload de `SCREEN`: `state` u8, `name_len` u8 + el nombre de la pantalla (`ScreenTitleMenu`, `ScreenSelectMusic`, `ScreenGameplay`, …).
+
 Payload de `SONG_END`: vacío.
 
 Payload de `SCORE`: ver `XsTelemetryScore` en el header (21 bytes).
@@ -114,6 +117,7 @@ S <title> <artist> <bpm> <length_ms> <meter>
 X
 B <bpm> <beat> <music_ms>
 L <title> <artist> <bpm> <length_ms> <meter>
+P <state> <screen_name>
 O <player> <mods>
 E <score> <grade> <percent> <perfect> <great> <good> <bad> <miss> <maxcombo> <failed> <player>
 ```

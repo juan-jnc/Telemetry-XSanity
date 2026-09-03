@@ -14,6 +14,7 @@
 #define XS_FRAME_BPM_CHANGE			6
 #define XS_FRAME_MODS				7
 #define XS_FRAME_SONG_SELECTED		8
+#define XS_FRAME_SCREEN				9
 
 #define XS_MOTION_FREEZE			0x01
 #define XS_MOTION_DELAY				0x02

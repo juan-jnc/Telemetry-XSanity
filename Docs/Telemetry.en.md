@@ -61,6 +61,7 @@ Two classes, distinguished by the `type` field:
   - `MODS` (7): the active mod string, on change (checked at 4 Hz)
   - `SONG_SELECTED` (8): the song highlighted in ScreenSelectMusic, as the wheel moves
     or the difficulty changes
+  - `SCREEN` (9): the name of the active screen, whenever it changes
 
 **`TICK` is the only frame without a `length` field.** Every other frame carries the
 6-byte header with `length`, so an older client can skip any type it does not recognise
@@ -101,6 +102,8 @@ bytes. It never has to understand the payloads or allocate memory.
 
 `SONG_SELECTED` payload: identical to `SONG_START`.
 
+`SCREEN` payload: `state` u8, `name_len` u8 + the screen name (`ScreenTitleMenu`, `ScreenSelectMusic`, `ScreenGameplay`, …).
+
 `SONG_END` payload: empty.
 
 `SCORE` payload: see `XsTelemetryScore` in the header (21 bytes).
@@ -130,6 +133,7 @@ S <title> <artist> <bpm> <length_ms> <meter>
 X
 B <bpm> <beat> <music_ms>
 L <title> <artist> <bpm> <length_ms> <meter>
+P <state> <screen_name>
 O <player> <mods>
 E <score> <grade> <percent> <perfect> <great> <good> <bad> <miss> <maxcombo> <failed> <player>
 ```

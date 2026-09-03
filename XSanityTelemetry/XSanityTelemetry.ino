@@ -122,6 +122,21 @@ void xsOnMods()
   Serial.println();
 }
 
+void xsOnScreen()
+{
+  if (xsTotal < 6 + 2 + 1) return;
+
+  Serial.print("SCRN state=");
+  Serial.print(xsBuf[6]);
+  Serial.print("  ");
+
+  uint16_t stored = xsStored();
+  uint16_t len = xsBuf[7];
+  for (uint16_t i = 0; i < len && (uint16_t)(8 + i) < stored; i++)
+    Serial.write(xsBuf[8 + i]);
+  Serial.println();
+}
+
 void xsOnSongStart()
 {
   printSongInfo("SONG");

@@ -19,6 +19,7 @@ void xsOnBpmChange();
 void xsOnMods();
 void xsOnSongStart();
 void xsOnSongSelected();
+void xsOnScreen();
 void xsOnSongEnd();
 void xsOnScore();
 
@@ -76,6 +77,7 @@ static void xsDispatch(uint8_t type)
     case XS_FRAME_MODS:       xsOnMods(); break;
     case XS_FRAME_SONG_START: xsOnSongStart(); break;
     case XS_FRAME_SONG_SELECTED: xsOnSongSelected(); break;
+    case XS_FRAME_SCREEN:     xsOnScreen(); break;
     case XS_FRAME_SONG_END:   xsOnSongEnd(); break;
     case XS_FRAME_SCORE:      xsOnScore(); break;
     default: break;
