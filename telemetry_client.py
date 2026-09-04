@@ -102,9 +102,23 @@ def decode_tick(frame):
 def decode_song_info(label, seq, payload):
     bpm_x100, length_ms, meter = struct.unpack_from("<HIB", payload, 0)
     title, offset = read_string(payload, 7)
-    artist, _ = read_string(payload, offset)
-    return "%-5s seq=%-3d bpm=%.2f len=%.1fs lv%d  %s - %s" % (
-        label, seq, bpm_x100 / 100.0, length_ms / 1000.0, meter, title, artist)
+    artist, offset = read_string(payload, offset)
+
+    charts = []
+    if offset < len(payload):
+        count = payload[offset]
+        offset += 1
+        for _ in range(count):
+            if offset + 2 > len(payload):
+                break
+            pn = payload[offset]
+            pm = payload[offset + 1]
+            style, offset = read_string(payload, offset + 2)
+            charts.append("p%d=%s%d" % (pn, style, pm))
+
+    return "%-5s seq=%-3d bpm=%.2f len=%.1fs lv%-3d %-14s %s - %s" % (
+        label, seq, bpm_x100 / 100.0, length_ms / 1000.0, meter,
+        " ".join(charts) if charts else "-", title, artist)
 
 
 def decode_score(seq, payload):

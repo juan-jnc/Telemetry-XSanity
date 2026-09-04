@@ -100,6 +100,12 @@ bytes. It never has to understand the payloads or allocate memory.
 `SONG_START` payload: `bpm_x100` u16, `length_ms` u32, `meter` u8, `title_len` u8 + title,
 `artist_len` u8 + artist. Strings are truncated to 64 bytes and are **not** terminated.
 
+After that comes the per-player block: `player_count` u8, then for each player
+`player` u8, `meter` u8, `style_len` u8 + the style code (`S`, `D`, `HD`, `SP`, `DP`,
+`CP`, `RT`). The standalone `meter` above is the master player's and is kept for
+compatibility; in doubles **use the per-player block**, which is the only thing that
+tells `p0 S5` from `p1 D12`.
+
 `SONG_SELECTED` payload: identical to `SONG_START`.
 
 `SCREEN` payload: `state` u8, `name_len` u8 + the screen name (`ScreenTitleMenu`, `ScreenSelectMusic`, `ScreenGameplay`, …).
@@ -129,10 +135,10 @@ equal one frame.
 ```
 T <state> <bpm> <music_ms> <score> <combo> <grade> <player>
 M <beat> <light_beat> <flags> <lights> <n> [<player> <scroll> <cmod>] ...
-S <title> <artist> <bpm> <length_ms> <meter>
+S <title> <artist> <bpm> <length_ms> <meter> [pN=<style><meter>] ...
 X
 B <bpm> <beat> <music_ms>
-L <title> <artist> <bpm> <length_ms> <meter>
+L <title> <artist> <bpm> <length_ms> <meter> [pN=<style><meter>] ...
 P <state> <screen_name>
 O <player> <mods>
 E <score> <grade> <percent> <perfect> <great> <good> <bad> <miss> <maxcombo> <failed> <player>
@@ -271,4 +277,7 @@ parse by length (binary) or by NUL (text).
 - `MODS` is checked at 4 Hz, not at tick rate: building the mod string is not free and it
   does not change fast enough to justify it.
 - `music_ms` is 0 until the music starts (it stays 0 through the lead-in).
+- `percent` comes from the judgment counts, not from dance points: with some score
+  keepers the dance points stay 0 and the percentage read 0.00%.
+- `failed` means the life meter reached zero, the same flag the rest of the project reports.
 - `combo`, the judgment counts and `max_combo` saturate at 65535.

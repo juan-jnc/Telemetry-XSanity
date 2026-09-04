@@ -85,6 +85,12 @@ Payload de `SONG_START`: `bpm_x100` u16, `length_ms` u32, `meter` u8,
 `title_len` u8 + título, `artist_len` u8 + artista. Los strings van truncados a
 64 bytes y **no** llevan terminador.
 
+A partir de ahí viene el bloque por jugador: `player_count` u8, y por cada jugador
+`player` u8, `meter` u8, `style_len` u8 + la sigla del estilo (`S`, `D`, `HD`, `SP`,
+`DP`, `CP`, `RT`). El `meter` suelto de antes es el del master player y se mantiene por
+compatibilidad; en dobles **usa el bloque por jugador**, que es el único que distingue
+`p0 S5` de `p1 D12`.
+
 Payload de `SONG_SELECTED`: idéntico al de `SONG_START`.
 
 Payload de `SCREEN`: `state` u8, `name_len` u8 + el nombre de la pantalla (`ScreenTitleMenu`, `ScreenSelectMusic`, `ScreenGameplay`, …).
@@ -113,10 +119,10 @@ que el puerto 51337, no newline.
 ```
 T <state> <bpm> <music_ms> <score> <combo> <grade> <player>
 M <beat> <light_beat> <flags> <lights> <n> [<player> <scroll> <cmod>] ...
-S <title> <artist> <bpm> <length_ms> <meter>
+S <title> <artist> <bpm> <length_ms> <meter> [pN=<estilo><meter>] ...
 X
 B <bpm> <beat> <music_ms>
-L <title> <artist> <bpm> <length_ms> <meter>
+L <title> <artist> <bpm> <length_ms> <meter> [pN=<estilo><meter>] ...
 P <state> <screen_name>
 O <player> <mods>
 E <score> <grade> <percent> <perfect> <great> <good> <bad> <miss> <maxcombo> <failed> <player>
@@ -245,4 +251,7 @@ en vivo. El grade final es el del evento `SCORE`.
 - `MODS` se revisa a 4 Hz, no a la cadencia del tick: construir la cadena de mods no es
   gratis y no cambia lo bastante rápido como para justificarlo.
 - `music_ms` es 0 hasta que la música arranca (durante el lead-in queda en 0).
+- `percent` sale de `GetPercentScore()` (conteos de juicio), no de dance points: en
+  este fork los dance points quedan en 0 con algunos score keepers y daban 0.00%.
+- `failed` sale de `m_bFailedAux` (vida a 0), que es el mismo flag que reporta SaniNet.
 - `combo`, los conteos de juicio y `max_combo` saturan a 65535.

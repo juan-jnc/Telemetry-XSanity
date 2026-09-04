@@ -103,6 +103,11 @@ Payload de `SONG_START`: `bpm_x100` u16, `length_ms` u32, `meter` u8, `title_len
 título, `artist_len` u8 + artista. As strings são truncadas em 64 bytes e **não** têm
 terminador.
 
+Depois vem o bloco por jogador: `player_count` u8 e, para cada jogador, `player` u8,
+`meter` u8, `style_len` u8 + a sigla do estilo (`S`, `D`, `HD`, `SP`, `DP`, `CP`, `RT`).
+O `meter` solto acima é o do master player e fica por compatibilidade; no modo duplo
+**use o bloco por jogador**, que é o único que distingue `p0 S5` de `p1 D12`.
+
 Payload de `SONG_SELECTED`: idêntico ao de `SONG_START`.
 
 Payload de `SCREEN`: `state` u8, `name_len` u8 + o nome da tela (`ScreenTitleMenu`, `ScreenSelectMusic`, `ScreenGameplay`, …).
@@ -132,10 +137,10 @@ igual a um frame.
 ```
 T <state> <bpm> <music_ms> <score> <combo> <grade> <player>
 M <beat> <light_beat> <flags> <lights> <n> [<player> <scroll> <cmod>] ...
-S <title> <artist> <bpm> <length_ms> <meter>
+S <title> <artist> <bpm> <length_ms> <meter> [pN=<estilo><meter>] ...
 X
 B <bpm> <beat> <music_ms>
-L <title> <artist> <bpm> <length_ms> <meter>
+L <title> <artist> <bpm> <length_ms> <meter> [pN=<estilo><meter>] ...
 P <state> <screen_name>
 O <player> <mods>
 E <score> <grade> <percent> <perfect> <great> <good> <bad> <miss> <maxcombo> <failed> <player>
@@ -275,4 +280,7 @@ parse por comprimento (binário) ou por NUL (texto).
 - `MODS` é verificado a 4 Hz, não na cadência do tick: montar a string de mods não é de
   graça e ela não muda rápido o bastante para justificar.
 - `music_ms` é 0 até a música começar (fica 0 durante o lead-in).
+- `percent` vem das contagens de julgamento, não dos dance points: com alguns score
+  keepers os dance points ficam em 0 e a porcentagem lia 0,00%.
+- `failed` significa que a barra de vida chegou a zero, o mesmo flag que o resto do projeto reporta.
 - `combo`, as contagens de julgamento e `max_combo` saturam em 65535.
